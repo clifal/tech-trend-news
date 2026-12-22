@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Trend News</title>
+<meta name="claude:search" content="技術系のニュースを国内と海外に分けて毎日まとめるページ「Tech Trend News」です。国内と海外のタブを切り替え、分野別の件数の横棒から AI・クラウド・Web・セキュリティなどに絞り込んで読みます。macOS のシステム設定のような落ち着いた配色で、角丸のカードに見出し・要約・ポイント・出典が並びます。ニュースダイジェスト、テックニュースまとめとも言えます。">
+<script>try{var m=localStorage.getItem('ttMode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f4,#1e1e1e);--card:light-dark(#ffffff,#2c2c2e);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.1));
+--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--fill:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));
+--accent:light-dark(#0062cc,#4aa3ff);--seg:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));--on:light-dark(#ffffff,#636366);
+--ai:light-dark(#9b45d6,#c77dff);--cloud:light-dark(#0071e3,#409cff);--web:light-dark(#e07a00,#ffa53d);--sec:light-dark(#e0352b,#ff5c52);--other:light-dark(#8e8e93,#98989d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.wrap{padding-top:32px;padding-bottom:18px}
+.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.01em;font-weight:700}
+.meta{margin:8px 0 0;color:var(--sub);font-size:15px}
+.seg{display:inline-flex;background:var(--seg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;min-height:36px;padding:6px 14px;font-size:15px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--on);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.mode{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px}
+.note{margin:4px 0 18px;padding:12px 16px;border-radius:12px;background:var(--fill);border:1px solid var(--line);color:var(--ink);font-size:15px}
+.note[hidden]{display:none}
+.tabs{display:flex;margin:0 0 20px}
+.tabs .seg{width:100%;max-width:420px}
+.tabs .seg button{flex:1;min-height:40px;font-size:16px}
+</style>
+<header class="wrap">
+  <div class="hd">
+    <div>
+      <h1>Tech Trend News</h1>
+      <p class="meta" id="meta"></p>
+    </div>
+    <div class="mode"><span id="modeLabel">表示</span>
+      <div class="seg" role="group" aria-labelledby="modeLabel">
+        <button type="button" id="mode-auto" data-m="auto">自動</button>
+        <button type="button" id="mode-light" data-m="light">ライト</button>
+        <button type="button" id="mode-dark" data-m="dark">ダーク</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <p class="note" id="note" hidden></p>
+  <div class="tabs"><div class="seg" role="tablist" aria-label="地域">
+    <button type="button" role="tab" id="tab-jp" data-t="jp">国内</button>
+    <button type="button" role="tab" id="tab-intl" data-t="intl">海外</button>
+  </div></div>
+</div>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--sub)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.row1{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.lead{font-size:13px;font-weight:600;color:var(--accent)}
+.card h2,.card h3{margin:0;line-height:1.35;font-weight:700}
+.card h2{font-size:clamp(22px,3vw,28px);line-height:1.25}
+.card h3{font-size:17px}
+.card p{margin:0}
+.sum{color:var(--ink)}
+.why{background:var(--fill);border-radius:10px;padding:10px 12px;font-size:15px}
+.why b{display:block;font-size:13px;color:var(--sub);font-weight:600;margin-bottom:2px}
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--sub);padding-top:4px}
+.foot a{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.foot a:hover{text-decoration:underline}
+.big{padding:24px 26px;gap:14px}
+.big .sum{font-size:17px}
+.side h3{font-size:15px;color:var(--sub);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 2em;gap:10px;align-items:center;border:0;background:transparent;border-radius:8px;padding:6px 8px;min-height:44px;cursor:pointer;text-align:left}
+.bar:hover{background:var(--fill)}
+.bar[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.bar .tr{height:10px;border-radius:5px;background:var(--seg);overflow:hidden}
+.bar .tr span{display:block;height:100%;border-radius:5px;background:var(--c)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar .lb{display:flex;align-items:center;gap:7px;font-size:15px}
+.bar .lb i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding-bottom:20px}
+.empty{color:var(--sub);padding:24px 0}
+footer{color:var(--sub);font-size:13px;padding:8px 0 32px}
+</style>
+<main class="wrap">
+  <section class="top" aria-label="トップ記事と分野別">
+    <article class="card big" id="topCard"></article>
+    <aside class="card side">
+      <h3>分野別の件数（押すと絞り込み）</h3>
+      <div class="bars" id="bars"></div>
+    </aside>
+  </section>
+  <section class="grid" id="grid" aria-label="記事の一覧"></section>
+</main>
+<footer class="wrap">見出しと要約は元記事をもとに日本語でまとめたものです。くわしくは各記事のリンク先をご覧ください。</footer>
+
+<script>
+/*DATA-START*/
+const DATA = {"date":"2026-12-22","generated":"12:20 JST","note":"","jp":[{"cat":"sec","title":"損保ジャパン、最大約2757万件の顧客情報が漏えいか　委託先のアンケートシステムに不正アクセス","summary":"委託先スカラコミュニケーションズの「i-entry」が不正アクセスを受けた。件数は公表された区分ごとの上限の合計で、照合が続いている。同じ委託先では約2カ月前にも別の被害があった。","why":"委託先のシステムが大規模漏えいの起点になった例です。","source":"ITmedia NEWS","url":"https://www.itmedia.co.jp/news/article/2612/21/2000004258/","date":"2026-12-21"},{"cat":"sec","title":"三井住友信託銀行、最大約377万件の顧客情報漏えいか　一部は暗証番号も","summary":"「三井住友信託ライフガイド」への不正アクセスを18日に検知し、19日に閲覧の形跡を確認した。確定拠出年金の加入者などが対象で、積立貯蓄の申込者850件はキャッシュカードの暗証番号も含む。","why":"暗証番号まで対象になり、保管のあり方が問われています。","source":"ITmedia NEWS","url":"https://www.itmedia.co.jp/news/article/2612/21/2000004263/","date":"2026-12-21"},{"cat":"ai","title":"Third Intelligence、国内フルスクラッチのAIモデル「edama-petit-0.1」を公開","summary":"約312億パラメータのMoE型モデルをHugging Faceで公開した。Apache 2.0で商用利用もできる。3人のチームが約2.8カ月で開発し、国内のフルスクラッチモデルで最高水準の総合性能だと同社は主張している。","why":"商用利用できる国産オープンモデルを手元で試せます。","source":"ITmedia AI＋","url":"https://www.itmedia.co.jp/aiplus/article/2612/21/2000004261/","date":"2026-12-21"},{"cat":"sec","title":"SBI系銀行アプリへの不正アクセス、全13行がアプリを停止　「Volt MX」に脆弱性","summary":"SBIネオバンキングシステムは、アプリ開発基盤「Volt MX」の脆弱性が原因と発表した。8行は修正を適用済みだったが、残る5行で悪用された。提供先13行すべてのアプリが21日時点も止まっている。","why":"共通の開発基盤の弱点が多くの銀行に波及しました。","source":"ITmedia NEWS","url":"https://www.itmedia.co.jp/news/article/2612/21/2000004225/","date":"2026-12-21"},{"cat":"sec","title":"ファンケルのECサイトにまた不正アクセス　会員67万人の個人情報が閲覧される","summary":"15〜16日に「ファンケルオンライン」が不正アクセスを受け、会員67万712人の氏名や住所などが閲覧された。クレジットカードなどの決済情報は含まないという。10月にも不正アクセスで会員情報が流出していた。","why":"短期間に被害が続き、再発防止の難しさを示しています。","source":"ITmedia NEWS","url":"https://www.itmedia.co.jp/news/article/2612/22/2000004266/","date":"2026-12-22"},{"cat":"cloud","title":"「ロリポップ！AIゲートウェイ」、Sakana AIやPFNなど国産AIモデルに順次対応","summary":"GMOペパボは、APIキー1つで複数のAIモデルを使えるゲートウェイに、Sakana AI、SB Intuitions、フィックスターズ、Preferred Networksのモデルや推論サービスを12月21日から順次加える。","why":"国産モデルを共通のAPIキーで切り替えて試せます。","source":"GMOペパボ","url":"https://pepabo.com/news/press/202612211300","date":"2026-12-21"},{"cat":"web","title":"スマホ法施行1年、ブラウザを替えた人は約4％　公取委が報告","summary":"公正取引委員会の報告書によると、選択画面をきっかけに別のブラウザや検索サービスへ替えた人は約4％だった。iPhoneには代替アプリストアが6つ参入し、アプリ内課金の標準手数料は30％から26％に下がった。","why":"国内向けのブラウザ対応や配布経路を考える材料です。","source":"テクノエッジ","url":"https://www.techno-edge.net/article/2026/12/21/6078.html","date":"2026-12-21"},{"cat":"ai","title":"LINEヤフー、「Agent i」に話題をAIが整理して届ける「情報収集」エージェント","summary":"300以上のテーマについて、AIが提携媒体の記事やWeb上の情報を集め、背景や今後の注目点を含む1つのコンテンツにまとめて届ける。参照元も示し、新着情報に応じて毎日更新する。","why":"国内大手が要約型のAIエージェントを一般向けに広げます。","source":"LINEヤフー","url":"https://www.lycorp.co.jp/ja/news/release/021082/","date":"2026-12-21"},{"cat":"cloud","title":"デジタルダイナミック、秋田県大仙市にAIデータセンターを2028年7月開設へ","summary":"大曲企業団地に「秋田大曲AIDC（仮称）」を整備する。第1期は受電容量約2MWで約90億円を投資し、将来は最大20MW級への拡張を構想する。全国に分散させるAIデータセンター計画の東北拠点となる。","why":"地方に分散したAI計算基盤の整備が進んでいます。","source":"クラウド Watch","url":"https://cloud.watch.impress.co.jp/docs/news/2166492.html","date":"2026-12-21"},{"cat":"web","title":"はてなブックマーク「あとで読む」2026年、1位は「Claude Code 完全ガイド」","summary":"はてなが「あとで読む」タグの年間集計を公開した。1位は「0から分かる Claude Code 完全ガイド」の512件で、2位もClaude Codeの記事。タグの使用率はテクノロジー分野が6年連続で最も高かった。","why":"今年の国内エンジニアの関心がどこに集まったか分かります。","source":"はてなブックマーク開発ブログ","url":"https://bookmark.hatenastaff.com/entry/2026/12/21/120059","date":"2026-12-21"}],"intl":[{"cat":"ai","title":"Anthropic、「Claude Opus 5.6」と「Sonnet 5.6」を公開　価格は据え置き","summary":"両モデルを12月21日に公開した。Sonnet 5.6は無料プランの既定になる。生物学や暗号、LLMの事前学習に関する一部の依頼を旧モデルに回す安全策も入り、批判も出ている。","why":"開発用途の主力モデルが同じ価格で更新されます。","source":"Quartz","url":"https://qz.com/anthropic-claude-opus-sonnet-5-6-launch-safeguards-122126","date":"2026-12-21"},{"cat":"ai","title":"OpenAI、未公開モデル「GPT-Ada」を一部企業に提供する「Voyager」を開始","summary":"招待制のプログラムで、AMDやEpic Games、Shopifyなどが先行して使う。OpenAIは、GPT-AdaがLinuxを起動できるRISC-Vコアを設計し、シミュレーションで動いたとしている。料金は公表していない。","why":"最先端モデルを限られた企業に先行提供する動きです。","source":"TechCrunch","url":"https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/","date":"2026-12-21"},{"cat":"sec","title":"Node.js 26に深刻な脆弱性、JSON.parse()からコード実行のおそれ","summary":"V8のJSONパーサーにある解放後使用の欠陥（CVE-2026-143945、CVSS 9.8）で、細工したJSONによりクラッシュやコード実行のおそれがある。26.15.1で修正した。Node.js 22と24は影響を受けない。","why":"try/catchでは防げないため、26系は更新が必要です。","source":"Socket","url":"https://socket.dev/blog/nodejs-json-parse-rce","date":"2026-12-17"},{"cat":"sec","title":"偽のAIエージェント用スキル約5000件がskills.shに氾濫、Windowsの情報窃取マルウェアを配布","summary":"JFrogが調査結果を公表した。偽スキルはコーディングエージェントに同梱のインストーラーを実行させる。インストール数は水増しとみられ、一時はトレンド1位になった。配布元はGitHubにも移っている。","why":"人気順位を信じず、スキルの中身を確かめて導入しましょう。","source":"The Hacker News","url":"https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html","date":"2026-12-21"},{"cat":"sec","title":"Apple、悪用の報告があるゼロデイを修正した「iOS 27.3.1」を公開","summary":"バックアップ機能の脆弱性（CVE-2026-145459）を修正した。細工したSQLiteデータベースでコードを実行されるおそれがあり、特定の個人を狙った高度な攻撃に使われた可能性がある。","why":"iPhoneとiPadは早めに更新しましょう。","source":"iDrop News","url":"https://www.idropnews.com/news/ios-27-3-1-patches-exploited-zero-day-private-relay-leak/272757","date":"2026-12-21"},{"cat":"other","title":"JetBrains、既存IDEの後継「JetBrains Focus」を発表　基本無料で全言語に対応","summary":"基本部分は無料の軽量エディターで、言語ごとの高度な機能はプラグインで加える。AIエージェントを標準で搭載し、既存のプロジェクトやライセンスも使える。早期アクセスは2027年初めに始まる予定。","why":"IntelliJ系IDEの利用者は今後の移行計画に関わります。","source":"Publickey","url":"https://www.publickey1.jp/blog/26/jetbrainsidejetbrains_focusai.html","date":"2026-12-22"},{"cat":"web","title":"「State of JavaScript 2026」公開、Reactの利用率は87％で首位","summary":"開発者アンケートの結果で、フレームワークの利用率は2位がVue.jsの56％、3位がAngularの48％だった。回答者は約2600人と、前回の約1万2000人から大きく減っている。","why":"フロントエンドの技術選定に役立つ定点観測です。","source":"Publickey","url":"https://www.publickey1.jp/blog/26/state_of_java_script_2026ai.html","date":"2026-12-21"},{"cat":"cloud","title":"Cloudflare、全拠点の通信を合算する「グローバルレート制限」を早期提供","summary":"これまでデータセンターごとに数えていたレート制限を、340以上の拠点の合計に対して1つのしきい値で適用できる。Advanced Rate Limitingの利用者向けの早期アクセスで、送信元IP単位の制限には使えない。","why":"拠点に分散した攻撃やAPIの使いすぎを抑えやすくなります。","source":"MLQ News","url":"https://mlq.ai/news/cloudflare-launches-global-rate-limiting-across-340-edge-data-centers/","date":"2026-12-21"},{"cat":"web","title":"Bun 1.5、JavaScript/TypeScriptをマシンコードにする事前コンパイラを搭載","summary":"「bun compile」でプログラムをビルド時にマシンコードへ変換し、1つの実行ファイルにできる（実験的機能）。Claude Codeはこれに切り替え、メモリとCPUの使用量を約40％減らしたという。","why":"JS製ツールの配布や省メモリ化の新しい手段です。","source":"Bun Blog","url":"https://bun.com/blog/bun-v1.5","date":"2026-12-18"},{"cat":"cloud","title":"Amazon Aurora DSQL、3つのリージョンすべてで読み書きできる構成に対応","summary":"マルチリージョンクラスタで、3つのリージョンがそれぞれ読み書き用のエンドポイントを持つ構成を選べるようになった。従来は2つのリージョンと、エンドポイントを持たない監視用リージョンの構成だった。","why":"複数リージョンで読み書きする分散DBが組みやすくなります。","source":"AWS","url":"https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-three-active-multi-region-cluster-peering/","date":"2026-12-18"}]};
+/*DATA-END*/
+{
+const CATS=[["ai","AI / LLM"],["cloud","クラウド"],["web","Web"],["sec","セキュリティ"],["other","その他"]];
+const CN=Object.fromEntries(CATS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?String(u):"#";
+const catOf=c=>CN[c]?c:"other";
+const ymd=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||""));return m?`${m[1]}/${m[2]}/${m[3]}`:String(d||"")};
+const hm=g=>(/\d{1,2}:\d{2}/.exec(String(g||""))||[""])[0];
+const store=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+
+const L={jp:Array.isArray(DATA.jp)?DATA.jp:[],intl:Array.isArray(DATA.intl)?DATA.intl:[]};
+let tab=load("ttTab")==="intl"?"intl":"jp";
+let filt="all";
+
+$("meta").textContent=`${ymd(DATA.date)} ${hm(DATA.generated)}`.trim();
+if(DATA.note){$("note").textContent=DATA.note;$("note").hidden=false}
+
+const chip=c=>`<span class="chip" style="--c:var(--${c})"><i></i>${esc(CN[c])}</span>`;
+const body=(a,c)=>`<p class="sum">${esc(a.summary)}</p>${a.why?`<p class="why"><b>ポイント</b>${esc(a.why)}</p>`:""}
+<div class="foot"><span>${esc(a.source)}・${esc(ymd(a.date))}</span><a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">元記事を読む ↗</a></div>`;
+
+function render(){
+  const list=L[tab];
+  for(const b of document.querySelectorAll("[data-t]")){const on=b.dataset.t===tab;b.setAttribute("aria-selected",on);b.textContent=`${b.dataset.t==="jp"?"国内":"海外"}（${L[b.dataset.t].length}）`}
+  const counts=Object.fromEntries(CATS.map(([k])=>[k,0]));
+  list.forEach(a=>counts[catOf(a.cat)]++);
+  const max=Math.max(1,...Object.values(counts));
+  $("bars").innerHTML=`<button type="button" class="bar" id="f-all" data-f="all" aria-pressed="${filt==="all"}" style="--c:var(--accent)"><span class="lb"><i></i>すべて</span><span class="tr"><span style="width:100%"></span></span><span class="n">${list.length}</span></button>`+
+    CATS.map(([k,n])=>`<button type="button" class="bar" id="f-${k}" data-f="${k}" aria-pressed="${filt===k}" style="--c:var(--${k})"${counts[k]?"":" disabled"}><span class="lb"><i></i>${esc(n)}</span><span class="tr"><span style="width:${counts[k]/max*100}%"></span></span><span class="n">${counts[k]}</span></button>`).join("");
+  const items=filt==="all"?list:list.filter(a=>catOf(a.cat)===filt);
+  const top=items[0];
+  $("topCard").innerHTML=top?`<div class="row1"><span class="lead">${filt==="all"?"トップ記事":esc(CN[filt])+"の 1 件目"}</span>${chip(catOf(top.cat))}</div><h2>${esc(top.title)}</h2>${body(top)}`:`<p class="empty">この日の記事はありません。</p>`;
+  $("grid").innerHTML=items.slice(1).map(a=>{const c=catOf(a.cat);return `<article class="card">${chip(c)}<h3>${esc(a.title)}</h3>${body(a)}</article>`}).join("");
+}
+
+function setMode(m){
+  if(m==="light"||m==="dark"){document.documentElement.dataset.mode=m;store("ttMode",m)}
+  else{delete document.documentElement.dataset.mode;store("ttMode")}
+  for(const b of document.querySelectorAll("[data-m]"))b.setAttribute("aria-pressed",b.dataset.m===(m||"auto"));
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-t],[data-f],[data-m]");if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;filt="all";store("ttTab",tab);render()}
+  else if(t.dataset.f){filt=t.dataset.f;render()}
+  else if(t.dataset.m){setMode(t.dataset.m)}
+});
+addEventListener("claude:export",e=>e.detail.setRows("#grid",[...L.jp.map(a=>["国内",a]),...L.intl.map(a=>["海外",a])].map(([r,a])=>({"地域":r,"分野":CN[catOf(a.cat)],"見出し":String(a.title??""),"要約":String(a.summary??""),"ポイント":String(a.why??""),"出典":String(a.source??""),"日付":String(a.date??""),"リンク":safeUrl(a.url)}))));
+
+setMode(load("ttMode")||"auto");
+render();
+}
+</script>
+</body>
+</html>
